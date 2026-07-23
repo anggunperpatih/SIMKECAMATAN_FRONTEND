@@ -1,0 +1,4 @@
+wwwroot\css\site.css
+wwwroot\js\site.js
+C:\SIM KECAMATAN\SimKecamatan_Frontend\SimKecamatan.Mvc\wwwroot\css\site.css
+C:\SIM KECAMATAN\SimKecamatan_Frontend\SimKecamatan.Mvc\wwwroot\js\site.js

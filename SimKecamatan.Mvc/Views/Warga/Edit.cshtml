@@ -1,0 +1,79 @@
+@model WargaViewModel
+@{
+    ViewData["Title"] = "Ubah Data Warga";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Ubah Data Warga</h1>
+        <p>Perbarui data warga dengan NIK @Model.NIK.</p>
+    </div>
+    <a href="/Warga/Index" class="btn btn-outline">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="error-box">@Html.ValidationSummary(false)</div>
+    }
+    <form method="post" action="/Warga/Edit?nik=@Model.NIK">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+            <div class="form-group">
+                <label>NIK</label>
+                <input class="form-control" value="@Model.NIK" readonly style="background:var(--abu)" />
+            </div>
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input class="form-control" name="NamaLengkap" required value="@Model.NamaLengkap" />
+            </div>
+            <div class="form-group">
+                <label>No. WhatsApp</label>
+                <input class="form-control" name="NoWhatsApp" required value="@Model.NoWhatsApp" />
+            </div>
+            <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <select class="form-control" name="JenisKelamin">
+                    <option value="L" selected="@(Model.JenisKelamin == "L")">Laki-laki</option>
+                    <option value="P" selected="@(Model.JenisKelamin == "P")">Perempuan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tempat Lahir</label>
+                <input class="form-control" name="TempatLahir" value="@Model.TempatLahir" />
+            </div>
+            <div class="form-group">
+                <label>Tanggal Lahir</label>
+                <input type="date" class="form-control" name="TanggalLahir" value="@(Model.TanggalLahir?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="form-group full">
+                <label>Alamat</label>
+                <textarea class="form-control" name="Alamat" required>@Model.Alamat</textarea>
+            </div>
+            <div class="form-group">
+                <label>RT</label>
+                <input class="form-control" name="RT" value="@Model.RT" />
+            </div>
+            <div class="form-group">
+                <label>RW</label>
+                <input class="form-control" name="RW" value="@Model.RW" />
+            </div>
+            <div class="form-group">
+                <label>Kelurahan</label>
+                <input class="form-control" name="Kelurahan" value="@Model.Kelurahan" />
+            </div>
+            <div class="form-group">
+                <label>Kecamatan</label>
+                <input class="form-control" name="Kecamatan" value="@Model.Kecamatan" />
+            </div>
+            <div class="form-group full">
+                <label>Pekerjaan</label>
+                <input class="form-control" name="Pekerjaan" value="@Model.Pekerjaan" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            <a href="/Warga/Index" class="btn btn-outline">Batal</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,46 @@
+@model CreatePengajuanViewModel
+@{
+    ViewData["Title"] = "Pengajuan Surat Baru";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Buat Pengajuan Surat Baru</h1>
+        <p>Masukkan NIK warga dan pilih jenis layanan yang diajukan.</p>
+    </div>
+    <a href="/Pengajuan/Index" class="btn btn-outline">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="error-box">@Html.ValidationSummary(false)</div>
+    }
+    <form method="post" action="/Pengajuan/Create">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+            <div class="form-group">
+                <label>NIK Pemohon</label>
+                <input class="form-control" name="NIK" maxlength="16" required value="@Model.NIK" placeholder="16 digit NIK warga" />
+            </div>
+            <div class="form-group">
+                <label>Jenis Layanan</label>
+                <select class="form-control" name="IDJenisSurat" required>
+                    <option value="">-- Pilih Jenis Layanan --</option>
+                    @foreach (var j in Model.DaftarJenisSurat)
+                    {
+                        <option value="@j.IDJenisSurat">@j.NamaSurat (est. @j.EstimasiHari hari)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Keterangan (opsional)</label>
+                <textarea class="form-control" name="Keterangan">@Model.Keterangan</textarea>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Ajukan Sekarang</button>
+            <a href="/Pengajuan/Index" class="btn btn-outline">Batal</a>
+        </div>
+    </form>
+</div>

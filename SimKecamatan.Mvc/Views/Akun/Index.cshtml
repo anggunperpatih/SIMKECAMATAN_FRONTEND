@@ -1,0 +1,68 @@
+@model List<AkunViewModel>
+@{
+    ViewData["Title"] = "Manajemen Akun";
+    var daftarRole = new[] { "Admin", "Operator", "Verifikator", "Camat" };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Manajemen Akun Login</h1>
+        <p>Hanya Admin yang dapat menambah, mengubah peran, atau menonaktifkan akun.</p>
+    </div>
+    <a href="/Akun/Create" class="btn btn-primary">+ Tambah Akun</a>
+</div>
+
+<div class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><div class="ico">🔑</div><p>Belum ada akun login terdaftar.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>NIP</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Login Terakhir</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.Username</td>
+                            <td>@(a.NIP ?? "-")</td>
+                            <td><span class="badge badge-role">@a.Role</span></td>
+                            <td><span class="badge @(a.StatusAktif ? "badge-aktif" : "badge-nonaktif")">@(a.StatusAktif ? "Aktif" : "Nonaktif")</span></td>
+                            <td>@(a.LastLogin?.ToString("dd MMM yyyy HH:mm") ?? "Belum pernah")</td>
+                            <td class="actions-cell">
+                                <form method="post" action="/Akun/UbahStatus" style="display:flex;gap:6px;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.IdAkun" />
+                                    <select name="role" class="form-control btn-sm" style="padding:6px 8px;">
+                                        @foreach (var r in daftarRole)
+                                        {
+                                            <option value="@r" selected="@(r == a.Role)">@r</option>
+                                        }
+                                    </select>
+                                    <input type="hidden" name="statusAktif" value="@(!a.StatusAktif)" />
+                                    <button type="submit" class="btn btn-outline btn-sm">@(a.StatusAktif ? "Nonaktifkan" : "Aktifkan")</button>
+                                </form>
+                                <form method="post" action="/Akun/Delete" onsubmit="return konfirmasiHapus(this, 'Hapus akun @a.Username?')" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.IdAkun" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

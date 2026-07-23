@@ -1,0 +1,97 @@
+@{
+    var currentUser = ViewBag.CurrentUser as SessionUser;
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] &mdash; SIM Kecamatan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(currentUser is null ? "no-shell" : "")">
+@if (currentUser is null)
+{
+    @RenderBody()
+}
+else
+{
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-badge">SK</div>
+                <div>
+                    <div class="brand-title">SIM Kecamatan</div>
+                    <div class="brand-sub">Sistem Terpadu 2026</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item @(controllerName == "Home" ? "active" : "")" href="/Home/Index">
+                    <span class="nav-ico">🏠</span> Dasbor
+                </a>
+                <a class="nav-item @(controllerName == "Warga" ? "active" : "")" href="/Warga/Index">
+                    <span class="nav-ico">👤</span> Data Warga
+                </a>
+                <a class="nav-item @(controllerName == "Pengajuan" ? "active" : "")" href="/Pengajuan/Index">
+                    <span class="nav-ico">📄</span> Pengajuan Surat
+                </a>
+                @if (currentUser.Role == "Camat")
+                {
+                    <a class="nav-item @(controllerName == "Camat" ? "active" : "")" href="/Camat/Index">
+                        <span class="nav-ico">🖋️</span> Meja TTE Camat
+                    </a>
+                }
+                @if (currentUser.Role == "Admin")
+                {
+                    <a class="nav-item @(controllerName == "Akun" ? "active" : "")" href="/Akun/Index">
+                        <span class="nav-ico">🔑</span> Manajemen Akun
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="user-avatar">@currentUser.Username.Substring(0,1).ToUpper()</div>
+                    <div>
+                        <div class="user-name">@currentUser.Username</div>
+                        <div class="user-role">@currentUser.Role</div>
+                    </div>
+                </div>
+                <a href="/Account/Logout" class="logout-btn">Keluar</a>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <button class="burger" id="burgerBtn" aria-label="Buka menu">&#9776;</button>
+                <div class="topbar-title">@ViewData["Title"]</div>
+                <div class="topbar-right">
+                    <span class="realtime-dot" id="realtimeDot" title="Status koneksi real-time"></span>
+                    <span class="topbar-role-badge">@currentUser.Role</span>
+                </div>
+            </header>
+
+            <main class="content-area">
+                @if (TempData["Sukses"] is not null)
+                {
+                    <div class="alert alert-success">@TempData["Sukses"]</div>
+                }
+                @if (TempData["Error"] is not null)
+                {
+                    <div class="alert alert-error">@TempData["Error"]</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

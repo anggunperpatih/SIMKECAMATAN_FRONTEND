@@ -1,0 +1,43 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Masuk";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk &mdash; SIM Kecamatan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="no-shell">
+    <div class="login-wrap">
+        <div class="login-card">
+            <div class="login-logo">SK</div>
+            <h1 class="login-title">SIM Kecamatan</h1>
+            <p class="login-sub">Sistem Informasi Manajemen Kecamatan Terpadu</p>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="error-box">@Model.ErrorMessage</div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="Username">Username</label>
+                    <input type="text" class="form-control" id="Username" name="Username" value="@Model.Username" autofocus required />
+                </div>
+                <div class="form-group">
+                    <label for="Password">Kata Sandi</label>
+                    <input type="password" class="form-control" id="Password" name="Password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Masuk ke Sistem</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

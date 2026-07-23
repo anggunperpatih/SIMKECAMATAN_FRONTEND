@@ -1,0 +1,71 @@
+@model PengajuanSuratViewModel
+@{
+    ViewData["Title"] = "Detail Pengajuan";
+    var currentUser = ViewBag.CurrentUser as SessionUser;
+    var daftarStatus = new[] { "Antrean", "Diproses", "Siap TTE Camat", "Selesai", "Ditolak" };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Detail Pengajuan @Model.NomorRegistrasi</h1>
+        <p>Diajukan oleh @Model.NamaLengkap pada @Model.TanggalPengajuan.ToString("dd MMMM yyyy")</p>
+    </div>
+    <a href="/Pengajuan/Index" class="btn btn-outline">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    <div class="form-grid">
+        <div class="form-group">
+            <label>Nomor Registrasi</label>
+            <input class="form-control" value="@Model.NomorRegistrasi" readonly style="background:var(--abu)" />
+        </div>
+        <div class="form-group">
+            <label>NIK Pemohon</label>
+            <input class="form-control" value="@Model.NIK" readonly style="background:var(--abu)" />
+        </div>
+        <div class="form-group">
+            <label>Nama Pemohon</label>
+            <input class="form-control" value="@Model.NamaLengkap" readonly style="background:var(--abu)" />
+        </div>
+        <div class="form-group">
+            <label>Jenis Layanan</label>
+            <input class="form-control" value="@Model.NamaSurat" readonly style="background:var(--abu)" />
+        </div>
+        <div class="form-group full">
+            <label>Keterangan</label>
+            <textarea class="form-control" readonly style="background:var(--abu)">@Model.Keterangan</textarea>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2 style="margin-top:0;font-size:15.5px;color:var(--biru-gelap)">Perbarui Status Berkas</h2>
+    <form method="post" action="/Pengajuan/UbahStatus" class="form-grid" style="margin-top:14px;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.IDPengajuan" />
+        <div class="form-group">
+            <label>Status Baru</label>
+            <select class="form-control" name="statusBerkas">
+                @foreach (var s in daftarStatus)
+                {
+                    <option value="@s" selected="@(s == Model.StatusBerkas)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="form-group full">
+            <label>Catatan Verifikasi</label>
+            <textarea class="form-control" name="keterangan" placeholder="Catatan perubahan status (opsional)"></textarea>
+        </div>
+        <div class="form-actions full">
+            <button type="submit" class="btn btn-primary">Simpan Status</button>
+            @if (currentUser?.Role == "Admin")
+            {
+                <form method="post" action="/Pengajuan/Delete" onsubmit="return konfirmasiHapus(this, 'Hapus pengajuan ini secara permanen?')" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.IDPengajuan" />
+                    <button type="submit" class="btn btn-danger">Hapus Pengajuan</button>
+                </form>
+            }
+        </div>
+    </form>
+</div>

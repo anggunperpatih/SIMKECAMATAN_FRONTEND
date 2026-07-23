@@ -1,0 +1,79 @@
+@model PagedResultViewModel<WargaViewModel>
+@{
+    ViewData["Title"] = "Data Warga";
+    string keyword = ViewBag.Keyword ?? "";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Data Master Warga</h1>
+        <p>Total @Model.TotalRecord warga terdaftar &middot; menampilkan 10 record per halaman.</p>
+    </div>
+    <a href="/Warga/Create" class="btn btn-primary">+ Tambah Warga</a>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Cari NIK atau nama lengkap..." />
+        <button type="submit" class="btn btn-outline">Cari</button>
+        @if (!string.IsNullOrEmpty(keyword))
+        {
+            <a href="/Warga/Index" class="btn btn-outline">Reset</a>
+        }
+    </form>
+
+    @if (!Model.Data.Any())
+    {
+        <div class="empty-state"><div class="ico">👤</div><p>Tidak ada data warga ditemukan.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th>NIK</th>
+                        <th>Nama Lengkap</th>
+                        <th>No. WhatsApp</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Alamat</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var w in Model.Data)
+                    {
+                        <tr>
+                            <td>@w.NIK</td>
+                            <td>@w.NamaLengkap</td>
+                            <td>@w.NoWhatsApp</td>
+                            <td>@(w.JenisKelamin == "L" ? "Laki-laki" : "Perempuan")</td>
+                            <td>@w.Alamat @(string.IsNullOrEmpty(w.Kelurahan) ? "" : $"- {w.Kelurahan}")</td>
+                            <td class="actions-cell">
+                                <a href="/Warga/Edit?nik=@w.NIK" class="btn btn-outline btn-sm">Ubah</a>
+                                <form method="post" action="/Warga/Delete" onsubmit="return konfirmasiHapus(this, 'Hapus data warga @w.NamaLengkap?')" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="nik" value="@w.NIK" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            @{
+                var prevDisabled = Model.Halaman <= 1 ? "disabled" : "";
+                var nextDisabled = Model.Halaman >= Model.TotalHalaman ? "disabled" : "";
+            }
+            <a class="@prevDisabled" href="/Warga/Index?halaman=@(Model.Halaman - 1)&keyword=@keyword">&larr; Sebelumnya</a>
+            @for (int i = 1; i <= Model.TotalHalaman; i++)
+            {
+                <a class="@(i == Model.Halaman ? "active" : "")" href="/Warga/Index?halaman=@i&keyword=@keyword">@i</a>
+            }
+            <a class="@nextDisabled" href="/Warga/Index?halaman=@(Model.Halaman + 1)&keyword=@keyword">Berikutnya &rarr;</a>
+        </div>
+    }
+</div>

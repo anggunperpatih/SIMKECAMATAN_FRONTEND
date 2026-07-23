@@ -1,0 +1,81 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dasbor";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Dasbor Ringkasan</h1>
+        <p>Gambaran umum data warga, pengajuan surat, dan aktivitas sistem hari ini.</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card" style="--stat-color:#0f6b3f">
+        <div class="stat-icon">👤</div>
+        <div class="stat-value">@Model.TotalWarga</div>
+        <div class="stat-label">Total Warga Terdaftar</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#10233d">
+        <div class="stat-icon">📄</div>
+        <div class="stat-value">@Model.TotalPengajuan</div>
+        <div class="stat-label">Total Pengajuan Surat</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#5a6474">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">@Model.TotalAntrean</div>
+        <div class="stat-label">Antrean Masuk</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#a3811b">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-value">@Model.TotalDiproses</div>
+        <div class="stat-label">Sedang Diproses</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#1a56b0">
+        <div class="stat-icon">🖋️</div>
+        <div class="stat-value">@Model.TotalSiapTte</div>
+        <div class="stat-label">Siap TTE Camat</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#0f6b3f">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">@Model.TotalSelesai</div>
+        <div class="stat-label">Selesai</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#c62828">
+        <div class="stat-icon">✖</div>
+        <div class="stat-value">@Model.TotalDitolak</div>
+        <div class="stat-label">Ditolak</div>
+    </div>
+    <div class="stat-card" style="--stat-color:#c9a227">
+        <div class="stat-icon">🔑</div>
+        <div class="stat-value">@Model.TotalAkun</div>
+        <div class="stat-label">Akun Login Aktif</div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2 style="margin-top:0;font-size:15.5px;color:var(--biru-gelap)">Pengajuan per Jenis Layanan</h2>
+    @if (!Model.PerJenisSurat.Any())
+    {
+        <div class="empty-state"><div class="ico">📊</div><p>Belum ada data pengajuan untuk ditampilkan.</p></div>
+    }
+    else
+    {
+        var max = Model.PerJenisSurat.Max(x => x.Jumlah);
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+            @foreach (var item in Model.PerJenisSurat)
+            {
+                var pct = max == 0 ? 0 : (int)Math.Round(item.Jumlah * 100.0 / max);
+                <div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                        <span style="font-weight:600;">@item.JenisSurat</span>
+                        <span style="color:var(--teks-muted);">@item.Jumlah</span>
+                    </div>
+                    <div style="background:var(--abu);border-radius:20px;height:9px;overflow:hidden;">
+                        <div style="background:linear-gradient(90deg,var(--hijau),var(--emas));height:100%;width:@(pct)%;border-radius:20px;"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

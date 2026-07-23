@@ -1,0 +1,93 @@
+@model PagedResultViewModel<PengajuanSuratViewModel>
+@{
+    ViewData["Title"] = "Pengajuan Surat";
+    string keyword = ViewBag.Keyword ?? "";
+    string status = ViewBag.Status ?? "";
+    var daftarStatus = ViewBag.DaftarStatus as string[] ?? Array.Empty<string>();
+
+    string BadgeClass(string s) => s switch
+    {
+        "Antrean" => "badge-antrean",
+        "Diproses" => "badge-diproses",
+        "Siap TTE Camat" => "badge-siaptte",
+        "Selesai" => "badge-selesai",
+        "Ditolak" => "badge-ditolak",
+        _ => "badge-antrean"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Pengajuan Surat &amp; Layanan</h1>
+        <p>Total @Model.TotalRecord pengajuan &middot; menampilkan 10 record per halaman.</p>
+    </div>
+    <a href="/Pengajuan/Create" class="btn btn-primary">+ Pengajuan Baru</a>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Cari nomor registrasi / nama..." />
+        <select name="status" class="form-control">
+            <option value="">Semua Status</option>
+            @foreach (var s in daftarStatus)
+            {
+                <option value="@s" selected="@(s == status)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline">Cari</button>
+        @if (!string.IsNullOrEmpty(keyword) || !string.IsNullOrEmpty(status))
+        {
+            <a href="/Pengajuan/Index" class="btn btn-outline">Reset</a>
+        }
+    </form>
+
+    @if (!Model.Data.Any())
+    {
+        <div class="empty-state"><div class="ico">📄</div><p>Tidak ada pengajuan ditemukan.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th>No. Registrasi</th>
+                        <th>Pemohon</th>
+                        <th>Jenis Layanan</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Data)
+                    {
+                        <tr>
+                            <td>@p.NomorRegistrasi</td>
+                            <td>@p.NamaLengkap</td>
+                            <td>@p.NamaSurat</td>
+                            <td>@p.TanggalPengajuan.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge @BadgeClass(p.StatusBerkas)">@p.StatusBerkas</span></td>
+                            <td class="actions-cell">
+                                <a href="/Pengajuan/Detail?id=@p.IDPengajuan" class="btn btn-outline btn-sm">Detail</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            @{
+                var prevDisabled = Model.Halaman <= 1 ? "disabled" : "";
+                var nextDisabled = Model.Halaman >= Model.TotalHalaman ? "disabled" : "";
+            }
+            <a class="@prevDisabled" href="/Pengajuan/Index?halaman=@(Model.Halaman - 1)&keyword=@keyword&status=@status">&larr; Sebelumnya</a>
+            @for (int i = 1; i <= Model.TotalHalaman; i++)
+            {
+                <a class="@(i == Model.Halaman ? "active" : "")" href="/Pengajuan/Index?halaman=@i&keyword=@keyword&status=@status">@i</a>
+            }
+            <a class="@nextDisabled" href="/Pengajuan/Index?halaman=@(Model.Halaman + 1)&keyword=@keyword&status=@status">Berikutnya &rarr;</a>
+        </div>
+    }
+</div>

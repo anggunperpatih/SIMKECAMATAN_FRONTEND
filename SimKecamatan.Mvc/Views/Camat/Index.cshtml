@@ -1,0 +1,82 @@
+@model List<PengajuanSuratViewModel>
+@{
+    ViewData["Title"] = "Meja TTE Camat";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Persetujuan TTE Camat</h1>
+        <p>Daftar dokumen pelayanan warga yang siap ditandatangani secara elektronik.</p>
+    </div>
+</div>
+
+<div class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><div class="ico">🖋️</div><p>Tidak ada dokumen yang menunggu tanda tangan saat ini.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th>No. Registrasi</th>
+                        <th>Nama Pemohon</th>
+                        <th>Jenis Layanan</th>
+                        <th>Tanggal Pengajuan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>@p.NomorRegistrasi</td>
+                            <td>@p.NamaLengkap</td>
+                            <td><span class="badge badge-siaptte">@p.NamaSurat</span></td>
+                            <td>@p.TanggalPengajuan.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <button type="button" class="btn btn-gold btn-sm" onclick="bukaModalTte('@p.IDPengajuan', '@p.NomorRegistrasi')">
+                                    Tanda Tangani (TTE)
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div id="modalTte" style="display:none;position:fixed;inset:0;background:rgba(16,35,61,.55);z-index:100;align-items:center;justify-content:center;">
+    <div class="panel" style="max-width:420px;width:90%;">
+        <h2 style="margin-top:0;font-size:16px;color:var(--biru-gelap)">Konfirmasi Tanda Tangan Elektronik</h2>
+        <p style="color:var(--teks-muted);font-size:13.5px;">Dokumen <strong id="nomorRegModal"></strong> akan ditandatangani secara elektronik atas nama Camat.</p>
+        <form method="post" action="/Camat/TandaTangani">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="idPengajuan" id="idPengajuanModal" />
+            <div class="form-group">
+                <label>Passphrase TTE</label>
+                <input type="password" class="form-control" name="passphrase" required placeholder="Masukkan passphrase pribadi Anda" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Konfirmasi &amp; Tandatangani</button>
+                <button type="button" class="btn btn-outline" onclick="tutupModalTte()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function bukaModalTte(id, nomorReg) {
+        document.getElementById("idPengajuanModal").value = id;
+        document.getElementById("nomorRegModal").textContent = nomorReg;
+        document.getElementById("modalTte").style.display = "flex";
+    }
+    function tutupModalTte() {
+        document.getElementById("modalTte").style.display = "none";
+    }
+</script>
+}

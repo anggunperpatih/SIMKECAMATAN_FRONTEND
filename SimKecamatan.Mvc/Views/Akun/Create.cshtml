@@ -1,0 +1,50 @@
+@model CreateAkunViewModel
+@{
+    ViewData["Title"] = "Tambah Akun Login";
+    var daftarRole = new[] { "Admin", "Operator", "Verifikator", "Camat" };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Tambah Akun Login</h1>
+        <p>Buat akun baru untuk staf internal kecamatan.</p>
+    </div>
+    <a href="/Akun/Index" class="btn btn-outline">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="error-box">@Html.ValidationSummary(false)</div>
+    }
+    <form method="post" action="/Akun/Create">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Username</label>
+                <input class="form-control" name="Username" required value="@Model.Username" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="form-control" name="Password" required minlength="6" />
+            </div>
+            <div class="form-group">
+                <label>NIP (opsional)</label>
+                <input class="form-control" name="NIP" value="@Model.NIP" />
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select class="form-control" name="Role">
+                    @foreach (var r in daftarRole)
+                    {
+                        <option value="@r" selected="@(r == Model.Role)">@r</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Buat Akun</button>
+            <a href="/Akun/Index" class="btn btn-outline">Batal</a>
+        </div>
+    </form>
+</div>
